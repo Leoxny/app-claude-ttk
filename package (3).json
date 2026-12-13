@@ -1,0 +1,23 @@
+{
+  "name": "@skale/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@skale/db": "workspace:*",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@prisma/adapter-pg": "^6.19.3",
+    "@prisma/client": "^6.0.0",
+    "@types/node": "^22.0.0",
+    "dotenv": "^16.4.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

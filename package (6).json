@@ -1,0 +1,13 @@
+{
+  "name": "skale",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "pnpm --filter @skale/web dev",
+    "build": "pnpm --filter @skale/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @skale/db migrate",
+    "db:seed": "pnpm --filter @skale/db seed"
+  }
+}

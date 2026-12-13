@@ -1,0 +1,117 @@
+generator client {
+  provider        = "prisma-client-js"
+  engineType      = "client"
+  previewFeatures = ["queryCompiler", "driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL_ADMIN")
+}
+
+enum StoreStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum ConnectionStatus {
+  PENDING
+  CONNECTED
+  EXPIRED
+  REVOKED
+  ERROR
+}
+
+enum StoreRole {
+  OWNER
+  MANAGER
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  stores      Store[]           @relation("StoreOwner")
+  permissions StorePermission[]
+  auditLogs   AuditLog[]
+}
+
+model Store {
+  id          String      @id @default(cuid())
+  ownerId     String
+  name        String
+  logoUrl     String?
+  description String?
+  region      String      @default("BR")
+  currency    String      @default("BRL")
+  status      StoreStatus @default(ACTIVE)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  owner       User              @relation("StoreOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  connections StoreConnection[]
+  permissions StorePermission[]
+  auditLogs   AuditLog[]
+
+  @@index([ownerId])
+}
+
+model StorePermission {
+  id        String    @id @default(cuid())
+  storeId   String
+  userId    String
+  role      StoreRole @default(VIEWER)
+  createdAt DateTime  @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, userId])
+  @@index([userId])
+}
+
+// Autorização OAuth do TikTok Shop (Fase 3). Tokens sempre criptografados (AES-256-GCM).
+model StoreConnection {
+  id              String           @id @default(cuid())
+  storeId         String
+  provider        String
+  externalShopId  String?
+  region          String?
+  scopes          String[]
+  accessTokenEnc  Bytes?
+  refreshTokenEnc Bytes?
+  expiresAt       DateTime?
+  status          ConnectionStatus @default(PENDING)
+  statusReason    String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, provider, externalShopId])
+  @@index([storeId, status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  storeId   String?
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  store Store? @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  user  User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, createdAt])
+  @@index([userId, createdAt])
+}

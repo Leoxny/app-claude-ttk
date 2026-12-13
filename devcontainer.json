@@ -1,0 +1,13 @@
+{
+  "name": "Skale",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/skale",
+  "postCreateCommand": "npm i -g pnpm@10 && bash scripts/setup.sh",
+  "postStartCommand": "nohup bash -c 'cd /workspaces/skale && pnpm dev -H 0.0.0.0' > /tmp/skale-dev.log 2>&1 &",
+  "forwardPorts": [3000, 9001],
+  "portsAttributes": {
+    "3000": { "label": "Skale (preview)", "onAutoForward": "openBrowser" },
+    "9001": { "label": "MinIO console", "onAutoForward": "silent" }
+  }
+}
